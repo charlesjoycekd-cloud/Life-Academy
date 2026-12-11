@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Academy Higher Secondary School, Pakhanjore | Coordinator Responsibility Dashboard</title>
+<style>
+:root{--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f4f7fb;--card:#fff;--accent:#2457c5;--soft:#eaf0ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Arial,sans-serif}
+header{background:linear-gradient(120deg,#142b55,#2457c5);color:white;padding:28px clamp(18px,4vw,48px)}
+header h1{margin:0 0 6px;font-size:clamp(23px,3vw,32px)}header p{margin:0;color:#dbe7ff}
+main{max-width:1400px;margin:auto;padding:22px clamp(14px,3vw,36px) 42px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #17203308}
+.stat{padding:15px 17px}.stat strong{display:block;font-size:27px}.stat span{color:var(--muted);font-size:13px}
+.panel{padding:18px;margin-bottom:18px}.panel h2{font-size:18px;margin:0 0 14px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}
+select,input{width:100%;border:1px solid #cbd5e1;border-radius:9px;padding:10px 11px;background:white;color:var(--ink);font:inherit}
+.actions{display:flex;gap:8px;align-items:end}.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--accent);color:white;font-weight:700;cursor:pointer}.btn.secondary{background:#e8edf5;color:#243047}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{border:1px solid var(--line);background:white;border-radius:999px;padding:8px 13px;cursor:pointer;color:#334155}.tab.active{background:var(--soft);border-color:#a9bdf5;color:#173f9b;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f8fafc;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.04em;position:sticky;top:0}
+.pill{display:inline-block;background:#eef2ff;color:#263f8f;border-radius:999px;padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap}.empty{text-align:center;padding:25px;color:var(--muted)}
+.teacher-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.teacher-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}.teacher-card h3{margin:0 0 8px;font-size:16px}.teacher-card .count{color:var(--muted);font-size:12px}.teacher-card ul{padding-left:18px;margin:9px 0 0}.teacher-card li{margin:5px 0;font-size:13px}
+.small{font-size:12px;color:var(--muted)}.foot{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(2,1fr)}.teacher-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.filters,.teacher-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.panel{padding:13px}table{font-size:12px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Coordinator Responsibility Dashboard</h1>
+  <p>Life Academy Higher Secondary School, Pakhanjore</p>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <section class="panel">
+    <h2>Find a responsibility</h2>
+    <div class="filters">
+      <div><label for="teacher">TEACHER</label><select id="teacher"><option value="">All teachers</option></select></div>
+      <div><label for="activity">RESPONSIBILITY / CODE</label><select id="activity"><option value="">All responsibilities</option></select></div>
+      <div><label for="day">DAY</label><select id="day"><option value="">All days</option></select></div>
+      <div><label for="search">SEARCH</label><input id="search" placeholder="Search teacher or code…"></div>
+    </div>
+    <div class="actions" style="margin-top:12px"><button class="btn secondary" id="reset">Reset filters</button><span class="small" id="resultCount"></span></div>
+  </section>
+  <section class="panel">
+    <div class="tabs">
+      <button class="tab active" data-view="table">Schedule table</button>
+      <button class="tab" data-view="teachers">Teacher-wise view</button>
+      <button class="tab" data-view="periods">Period reference</button>
+    </div>
+    <div id="tableView">
+      <div style="overflow:auto;max-height:620px"><table><thead><tr><th>Teacher</th><th>Responsibility / code</th><th>Day</th><th>Period</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+    <div id="teachersView" hidden><div class="teacher-grid" id="teacherCards"></div></div>
+    <div id="periodsView" hidden>
+      <h2>Period timings</h2>
+      <table><thead><tr><th>Slot</th><th>Time</th></tr></thead><tbody>
+      <tr><td>0</td><td>8:20–8:40</td></tr><tr><td>1</td><td>8:40–9:40</td></tr><tr><td>Break</td><td>9:40–10:00</td></tr><tr><td>2</td><td>10:00–11:00</td></tr><tr><td>3</td><td>11:00–12:00</td></tr><tr><td>4</td><td>12:00–12:55</td></tr><tr><td>Lunch</td><td>12:55–13:20</td></tr><tr><td>5</td><td>13:20–14:15</td></tr><tr><td>6</td><td>14:15–15:05</td></tr>
+      </tbody></table>
+    </div>
+    <p class="foot">Source: Coordinator timetable PDF, pages 1–9. Period numbers follow the timetable column headings.</p>
+  </section>
+</main>
+<script>
+const entries = [
+  ['Linsi','NB','Monday',4],
+  ['Linsi','NB','Tuesday',5],
+  ['Linsi','NB','Wednesday',2],
+  ['Linsi','NB','Wednesday',3],
+  ['Linsi','NB','Thursday',3],
+  ['Linsi','NB','Thursday',4],
+  ['Linsi','NB','Friday',5],
+  ['Linsi','CL OB','Wednesday',5],
+  ['Linsi','CL OB','Saturday',2],
+  ['Linsi','CL OB','Saturday',3],
+  ['Linsi','LPR','Tuesday',3],
+  ['Linsi','LPR','Thursday',5],
+  ['Linsi','LPR','Friday',2],
+  ['Linsi','MR','Monday',6],
+  ['Linsi','MR','Tuesday',4],
+  ['Linsi','MEET','Tuesday',6],
+  ['Linsi','MEET','Friday',6],
+  ['Shefferson','CL OB','Monday',3],
+  ['Shefferson','CL OB','Monday',4],
+  ['Shefferson','CL OB','Saturday',1],
+  ['Shefferson','NB','Tuesday',5],
+  ['Shefferson','NB','Wednesday',5],
+  ['Shefferson','NB','Saturday',3],
+  ['Shefferson','VE','Thursday',5],
+  ['Shefferson','LPR','Monday',5],
+  ['Shefferson','LPR','Tuesday',3],
+  ['Shefferson','LPR','Saturday',4],
+  ['Shefferson','MEET','Tuesday',6],
+  ['Shefferson','MEET','Friday',6],
+  ['Shivkumari','NB','Wednesday',4],
+  ['Shivkumari','MR','Tuesday',3],
+  ['Tino','VE','Monday',2],
+  ['Tino','NB','Tuesday',5],
+  ['Tino','VE','Wednesday',6],
+  ['Tino','VE','Thursday',5],
+  ['Tino','VE','Thursday',6],
+  ['Tino','NB','Friday',3],
+  ['Tino','NB','Friday',6],
+  ['Charles','LPR','Monday',1],
+  ['Charles','CL OB','Monday',3],
+  ['Charles','LPR','Monday',4],
+  ['Charles','NB','Tuesday',4],
+  ['Charles','CL OB','Wednesday',1],
+  ['Charles','CL OB','Thursday',1],
+  ['Charles','VE','Thursday',3],
+  ['Charles','QPR','Friday',3],
+  ['Charles','MEET','Tuesday',6],
+  ['Charles','MEET','Friday',6],
+  ['Rejoyson','LPR','Monday',4],
+  ['Rejoyson','CL OB','Wednesday',3],
+  ['Rejoyson','CL OB','Thursday',2],
+  ['Rejoyson','LPR','Friday',5],
+  ['Rejoyson','MEET','Tuesday',6],
+  ['Rejoyson','MEET','Friday',6],
+  ['Anu','NB','Tuesday',3],
+  ['Anu','NB','Wednesday',5],
+  ['Anu','MR','Saturday',1],
+  ['Irene Sara','MR','Tuesday',3],
+  ['Irene Sara','NB','Thursday',1],
+  ['Irene Sara','NB','Saturday',1],
+  ['Irene Sara','NB','Saturday',3],
+  ['Irene Sara','MR','Saturday',4],
+  ['Ravi','NB','Tuesday',6],
+  ['Ravi','NB','Thursday',4]
+];
+const times={1:'8:40–9:40',2:'10:00–11:00',3:'11:00–12:00',4:'12:00–12:55',5:'13:20–14:15',6:'14:15–15:05'};
+const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const teachers=[...new Set(entries.map(x=>x[0]))].sort();
+const activities=[...new Set(entries.map(x=>x[1]))].sort();
+const $=id=>document.getElementById(id);
+function fill(id,vals){vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;$(id).appendChild(o)})}
+fill('teacher',teachers);fill('activity',activities);fill('day',days);
+function filtered(){const t=$('teacher').value,a=$('activity').value,d=$('day').value,q=$('search').value.toLowerCase().trim();
+return entries.filter(e=>(!t||e[0]===t)&&(!a||e[1]===a)&&(!d||e[2]===d)&&(!q||e.join(' ').toLowerCase().includes(q))).sort((x,y)=>days.indexOf(x[2])-days.indexOf(y[2])||x[3]-y[3]||x[0].localeCompare(y[0]));}
+function render(){const data=filtered();$('resultCount').textContent=`${data.length} matching timetable entries`;
+$('rows').innerHTML=data.length?data.map(e=>`<tr><td><strong>${e[0]}</strong></td><td><span class="pill">${e[1]}</span></td><td>${e[2]}</td><td>P${e[3]}</td><td>${times[e[3]]}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">No matching entries.</td></tr>`;
+const byTeacher=teachers.filter(t=>!$('teacher').value||t===$('teacher').value).map(t=>{const items=data.filter(e=>e[0]===t);return `<article class="teacher-card"><h3>${t}</h3><div class="count">${items.length} matching entries</div>${items.length?'<ul>'+items.map(e=>`<li><b>${e[1]}</b> · ${e[2]} · P${e[3]} (${times[e[3]]})</li>`).join('')+'</ul>':'<p class="small">No matching responsibilities</p>'}</article>`}).join('');
+$('teacherCards').innerHTML=byTeacher||'<p class="empty">No teachers match the filters.</p>';
+}
+function stats(){const nb=entries.filter(e=>e[1]==='NB').length;const cl=entries.filter(e=>e[1]==='CL OB').length;$('stats').innerHTML=`<div class="stat"><strong>${teachers.length}</strong><span>Coordinators</span></div><div class="stat"><strong>${entries.length}</strong><span>Responsibility entries</span></div><div class="stat"><strong>${nb}</strong><span>Notebook-checking slots (NB)</span></div><div class="stat"><strong>${cl}</strong><span>Classroom-observation slots (CL OB)</span></div>`}
+['teacher','activity','day','search'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('reset').onclick=()=>{$('teacher').value='';$('activity').value='';$('day').value='';$('search').value='';render()};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['table','teachers','periods'].forEach(v=>$(v+'View').hidden=v!==b.dataset.view)});
+stats();render();
+</script>
+</body></html>
